@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="400" viewBox="0 0 760 400" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif">
+  <title>SN65HVD230 (SOIC-8, top view) pinout</title>
+  <rect width="760" height="400" fill="#ffffff"/>
+  <text x="380" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2328">SN65HVD230 · SOIC-8 · Top view</text>
+  <text x="380" y="58" text-anchor="middle" font-size="13" fill="#57606a">3.3 V CAN transceiver · pinout theo TI datasheet SLOS346O, mục 7</text>
+
+  <!-- package body -->
+  <rect x="300" y="90" width="160" height="230" rx="10" fill="#2d333b" stroke="#1f2328" stroke-width="2"/>
+  <circle cx="322" cy="112" r="7" fill="#57606a"/>
+  <text x="380" y="200" text-anchor="middle" font-size="16" font-weight="700" fill="#e6edf3">VP230</text>
+  <text x="380" y="222" text-anchor="middle" font-size="12" fill="#adbac7">(marking)</text>
+
+  <!-- left pins 1..4 -->
+  <g font-size="15" fill="#1f2328">
+    <g>
+      <rect x="276" y="114" width="24" height="16" fill="#adbac7"/>
+      <text x="268" y="127" text-anchor="end" font-weight="700">1  D</text>
+      <text x="200" y="127" text-anchor="end" fill="#0969da">TXD ← MCU TX</text>
+    </g>
+    <g>
+      <rect x="276" y="164" width="24" height="16" fill="#adbac7"/>
+      <text x="268" y="177" text-anchor="end" font-weight="700">2  GND</text>
+      <text x="200" y="177" text-anchor="end" fill="#57606a">Ground</text>
+    </g>
+    <g>
+      <rect x="276" y="214" width="24" height="16" fill="#adbac7"/>
+      <text x="268" y="227" text-anchor="end" font-weight="700">3  VCC</text>
+      <text x="200" y="227" text-anchor="end" fill="#cf222e">3.3 V</text>
+    </g>
+    <g>
+      <rect x="276" y="264" width="24" height="16" fill="#adbac7"/>
+      <text x="268" y="277" text-anchor="end" font-weight="700">4  R</text>
+      <text x="200" y="277" text-anchor="end" fill="#0969da">RXD → MCU RX</text>
+    </g>
+  </g>
+
+  <!-- right pins 8..5 -->
+  <g font-size="15" fill="#1f2328">
+    <g>
+      <rect x="460" y="114" width="24" height="16" fill="#adbac7"/>
+      <text x="492" y="127" font-weight="700">RS  8</text>
+      <text x="560" y="127" fill="#8250df">Mode select</text>
+    </g>
+    <g>
+      <rect x="460" y="164" width="24" height="16" fill="#adbac7"/>
+      <text x="492" y="177" font-weight="700">CANH  7</text>
+      <text x="580" y="177" fill="#1a7f37">Bus high</text>
+    </g>
+    <g>
+      <rect x="460" y="214" width="24" height="16" fill="#adbac7"/>
+      <text x="492" y="227" font-weight="700">CANL  6</text>
+      <text x="580" y="227" fill="#1a7f37">Bus low</text>
+    </g>
+    <g>
+      <rect x="460" y="264" width="24" height="16" fill="#adbac7"/>
+      <text x="492" y="277" font-weight="700">Vref  5</text>
+      <text x="580" y="277" fill="#57606a">VCC/2 out</text>
+    </g>
+  </g>
+
+  <!-- RS mode note -->
+  <rect x="40" y="338" width="680" height="46" rx="6" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="56" y="357" font-size="13" fill="#1f2328"><tspan font-weight="700">RS (pin 8):</tspan> kéo mạnh xuống GND = high-speed · kéo mạnh lên VCC = low-power (standby)</text>
+  <text x="56" y="375" font-size="13" fill="#1f2328">10 kΩ–100 kΩ xuống GND = slope control (giảm EMI, giảm tốc độ sườn)</text>
+</svg>
