@@ -1,0 +1,30 @@
+# Build STM32 và ROS 2
+[Bb]uild/
+Debug/
+Release/
+install/
+log/
+*.elf
+*.hex
+*.bin
+*.map
+
+# Dữ liệu, model và Python môi trường cục bộ
+/datasets/
+/models/
+/rosbags/
+*.onnx
+*.pt
+*.ncnn.bin
+*.ncnn.param
+*.mcap
+.venv/
+__pycache__/
+*.py[cod]
+
+# Log, cấu hình cục bộ và file hệ điều hành
+*.log
+.env
+.vscode/
+.DS_Store
+Thumbs.db
