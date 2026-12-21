@@ -12,7 +12,8 @@ Mô hình xe mini thử nghiệm ba chức năng ADAS: LKA (giữ làn), TSR (nh
 - [Luồng công việc và tiêu chí tích hợp](docs/workstreams.md)
 - [Giao tiếp CAN](docs/can_communication.md)
 - [Sơ đồ khối và nguyên tắc schematic](docs/schematic_and_block_diagram.md)
-- [BOM và lựa chọn linh kiện](hardware/bom_and_selection.md)
+- [BOM và lựa chọn linh kiện](hardware/bom_and_selection.md) · [Ảnh module](hardware/module_images/README.md)
+- [Tài liệu tham khảo: khung xe in 3D, CAN bus](reference/README.md)
 - [ROS 2 và Isaac Sim](ros2_sim/README.md) · [Perception AI](perception_ai/README.md)
 - [Firmware Central ECU](firmware/central_ecu_h7/README.md) · [Firmware BCM/Cockpit ECU](firmware/bcm_cockpit_f103/README.md)
 
