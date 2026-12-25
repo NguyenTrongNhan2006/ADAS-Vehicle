@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>ADAS robot 4 bánh 3D</title>
+    <meta
+      name="description"
+      content="Interactive 3D engineering prototype of a small four-wheel ADAS robot at true size, 34 cm long, next to full-size people, motorbikes and cars. Two worlds: a real street, school yard and car park, or a miniature test track. Watch lane keeping, sign recognition and emergency braking, explode the aluminium and polycarbonate decks, compare 18650 battery packs and runtime, and follow every CAN frame. In Vietnamese. Also called a self-driving robot car simulator or CAN bus visualizer."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <main id="stage">
+      <canvas id="cv" aria-label="Khung 3D robot 4 bánh và môi trường giao thông"></canvas><canvas id="ov"></canvas>
+      <div id="warn"></div>
+      <div id="labels"></div>
+      <div class="hud" id="top">
+        <div class="seg dk" id="world" role="group" aria-label="Môi trường">
+          <button data-v="real" aria-pressed="true">Thế giới thực</button><button data-v="mini" aria-pressed="false">Sa bàn</button>
+        </div>
+        <div class="seg dk" id="views" role="group" aria-label="Góc nhìn"></div>
+        <details id="layw">
+          <summary class="dk tool">Lớp</summary>
+          <div id="lay" role="group" aria-label="Lớp hiển thị"></div>
+        </details>
+        <button class="dk tool" id="sideT">Ẩn bảng</button>
+      </div>
+      <button id="pip" aria-label="Mở camera trên xe"></button>
+      <div id="ban" hidden></div>
+      <div id="tip" class="dk" hidden></div>
+      <div class="hud dk" id="bar">
+        <div id="ctl">
+          <button class="go" id="run">Chạy</button><button id="reset">Đặt lại</button><button id="step">+50 ms</button
+          ><select id="rate" aria-label="Tốc độ mô phỏng">
+            <option value="0.25">¼×</option>
+            <option value="0.5">½×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </div>
+        <div id="sp"><b id="spd">0,00</b>m/s<span id="spd2">0,0 km/h</span></div>
+        <div id="st"></div>
+        <div class="tell">
+          <span id="tL">LKA<b></b></span><span id="tT">TSR<b></b></span><span id="tA">AEB<b></b></span>
+        </div>
+        <button id="batP" data-w="0"><span id="bat0"></span><span id="batV"></span></button>
+      </div>
+      <div id="load">Đang dựng xe và đường phố…</div>
+    </main>
+    <aside id="side">
+      <div id="hd">
+        <h1>ADAS robot 4 bánh</h1>
+        <p id="envN"></p>
+      </div>
+      <div id="tabs" role="tablist">
+        <button role="tab" data-t="drive">Lái</button><button role="tab" data-t="env">Môi trường</button><button role="tab" data-t="hw">Phần cứng</button
+        ><button role="tab" data-t="pow">Nguồn</button><button role="tab" data-t="can">CAN</button>
+      </div>
+      <div class="tab" id="t-drive">
+        <section>
+          <h2>Kịch bản</h2>
+          <div id="envw"><div class="seg" id="envs" role="group" aria-label="Khu vực"></div></div>
+          <div id="scen"></div>
+          <p class="m" id="sd"></p>
+          <div class="row"><button class="b" id="reload">Khôi phục kịch bản</button></div>
+        </section>
+        <section>
+          <h2>Người thử xe</h2>
+          <div class="row">
+            <button class="b" id="assist" aria-pressed="false">Nút hỗ trợ ADAS: tắt</button
+            ><button class="b red" id="estop" aria-pressed="false">Ngắt truyền động</button>
+          </div>
+          <div class="row"><button class="b" id="shL">Đẩy lệch trái</button><button class="b" id="shR">Đẩy lệch phải</button></div>
+          <button class="sw" id="auto" aria-pressed="true">Tự bấm nút hỗ trợ khi bắt đầu</button>
+          <p class="m">Lái tay bằng phím mũi tên hoặc bốn nút dưới, chỉ khi hỗ trợ đang tắt.</p>
+          <div id="pad">
+            <button class="b" data-k="l">Trái</button><button class="b" data-k="u">Tiến</button><button class="b" data-k="d">Lùi</button
+            ><button class="b" data-k="r">Phải</button>
+          </div>
+        </section>
+        <section>
+          <h2>FSM của Central ECU</h2>
+          <span class="prop">PROPOSED SIMULATION FSM — NOT PRODUCTION FIRMWARE</span
+          ><svg class="fsm" id="fsm" viewBox="0 0 372 178" role="img" aria-label="Sơ đồ trạng thái"></svg>
+          <p class="m" id="why"></p>
+          <ul class="log" id="hist"></ul>
+        </section>
+        <section>
+          <h2>Chức năng ADAS</h2>
+          <div class="fn" style="--c: var(--lka)">
+            <div class="row sp">
+              <h3>LKA, giữ làn</h3>
+              <button class="sw" id="pLka" aria-pressed="true">Bật</button>
+            </div>
+            <div class="kv" id="kL"></div>
+          </div>
+          <div class="fn" style="--c: var(--tsr)">
+            <div class="row sp">
+              <h3>TSR, biển tốc độ</h3>
+              <button class="sw" id="pTsr" aria-pressed="true">Bật</button>
+            </div>
+            <div class="kv" id="kT"></div>
+          </div>
+          <div class="fn" style="--c: var(--aeb)">
+            <div class="row sp">
+              <h3>AEB, phanh khẩn cấp</h3>
+              <button class="sw" id="pAeb" aria-pressed="true">Bật</button>
+            </div>
+            <div class="kv" id="kA"></div>
+          </div>
+          <p class="s">Ba công tắc này của mô phỏng, để so sánh có và không có từng chức năng. Bản đề xuất CAN không có bit tương ứng.</p>
+          <div class="fn" style="--c: var(--can)">
+            <div class="row sp">
+              <h3>Né vật cản (Experimental)</h3>
+              <button class="sw" id="pAvoid" aria-pressed="false">Bật</button>
+            </div>
+            <p class="s">Tách khỏi AEB. Chỉ né vật đứng yên không phải người, trên đường thẳng, khi làn ngược trống.</p>
+          </div>
+        </section>
+        <section>
+          <h2>Điều kiện và thông số</h2>
+          <p class="m">Bản camera (BOM chưa chốt)</p>
+          <div class="seg" id="fov"></div>
+          <p class="m">Ánh sáng</p>
+          <div class="seg" id="light"></div>
+          <label class="sl">Tốc độ đặt khi không có biển<output id="oCru"></output><input type="range" id="iCru" min="1" max="5.4" step="0.2" /></label>
+          <label class="sl">Độ trễ xử lý ảnh<output id="oLat"></output><input type="range" id="iLat" min="20" max="240" step="10" /></label>
+          <label class="sl">Khoảng dừng dự phòng của AEB<output id="oGap"></output><input type="range" id="iGap" min="4" max="40" step="2" /></label>
+          <label class="sl">Độ mạnh LKA<output id="oKp"></output><input type="range" id="iKp" min="0.5" max="6" step="0.5" /></label>
+        </section>
+        <section>
+          <h2>Gây lỗi</h2>
+          <div id="flt"></div>
+        </section>
+        <section>
+          <h2>Nhật ký</h2>
+          <ul class="log" id="log"></ul>
+        </section>
+      </div>
+      <div class="tab" id="t-env" hidden>
+        <section>
+          <h2>Thêm vật thể</h2>
+          <p class="m">Bấm để đặt trước mũi xe, rồi kéo trên mặt đường. Kéo núm vàng để xoay. Kéo chính chiếc robot để đổi chỗ xe.</p>
+          <div id="pal"></div>
+        </section>
+        <section id="sel"></section>
+        <section>
+          <div class="row sp">
+            <h2>Trong cảnh</h2>
+            <div class="row"><button class="b" id="undo">Hoàn tác</button><button class="b" id="clear">Xoá hết</button></div>
+          </div>
+          <div class="list" id="ol"></div>
+        </section>
+      </div>
+      <div class="tab" id="t-hw" hidden>
+        <section>
+          <h2>Xem phần cứng</h2>
+          <p class="m">Engineering Prototype Simulation. Khung 344 × 199 mm, bánh 80 mm và chiều cao là Estimated.</p>
+          <div class="pal" id="modes"></div>
+          <label class="sl" id="exw">Tách tầng<output id="oEx"></output><input type="range" id="iEx" min="0" max="100" /></label>
+          <p class="m">Góc nhìn</p>
+          <div class="row" id="angs"></div>
+          <button class="sw" id="demo" aria-pressed="false">Chạy thử đánh lái và bánh xe</button>
+        </section>
+        <section>
+          <h2>Vật liệu khung</h2>
+          <div class="seg" id="frm"></div>
+          <p class="m" id="frmN"></p>
+        </section>
+        <section>
+          <h2>Camera điều chỉnh được</h2>
+          <div class="seg" id="fov2"></div>
+          <label class="sl">Độ cao giá camera<output id="oCh"></output><input type="range" id="iCh" min="14.6" max="18.4" step="0.2" value="16.2" /></label
+          ><label class="sl">Góc chúi<output id="oCp"></output><input type="range" id="iCp" min="0" max="16" step="0.5" value="6" /></label>
+          <p class="m" id="camN"></p>
+        </section>
+        <section>
+          <h2>Linh kiện đề xuất</h2>
+          <p class="m">Optional, không có trong BOM chính thức. Bật tắt để so sánh.</p>
+          <div class="row" id="opts" style="gap: 8px 20px"></div>
+          <div class="kv" id="kI"></div>
+          <p class="s">Số encoder và IMU tính từ động học của mô phỏng, không phải số đo.</p>
+        </section>
+        <section>
+          <h2>Đường giao tiếp</h2>
+          <p class="m">Bấm một đường để làm nổi, bấm lại để tắt.</p>
+          <div class="row" id="hot1"></div>
+        </section>
+        <section id="info"></section>
+        <section>
+          <h2>Linh kiện theo tầng</h2>
+          <div class="row s"><span class="tag ok">Đã chốt</span><span class="tag alt">Phương án</span><span class="tag est">Proposed / Estimated</span></div>
+          <div class="list" id="pl"></div>
+        </section>
+        <section>
+          <h2>Dây nối</h2>
+          <div class="row" id="wg"></div>
+          <div class="list" id="wl"></div>
+        </section>
+        <section>
+          <h2>Điều cần chốt trước khi làm phần cứng</h2>
+          <ul class="log" id="gaps" style="max-height: none; font-size: 15px; gap: 9px"></ul>
+        </section>
+        <section>
+          <h2>Nguồn ảnh</h2>
+          <p class="s">
+            Ảnh lấy từ repo ADAS-Vehicle, đã nắn phẳng hoặc cắt. NUCLEO và Pi 5: nhóm ADAS-Vehicle. Blue Pill: Avandalen, CC BY-SA 4.0. Camera Module 3:
+            Raspberry Pi Ltd, CC BY-SA 4.0. MCP2515: Seeed Wiki, CC BY-SA 4.0. Servo và điện trở: public domain.
+          </p>
+        </section>
+      </div>
+      <div class="tab" id="t-pow" hidden>
+        <section>
+          <h2>Pin</h2>
+          <div id="bat" data-w="0">
+            <div class="t"><div id="bBar"></div></div>
+            <dl class="g">
+              <div>
+                <dt>Điện áp pack</dt>
+                <dd id="bV"></dd>
+              </div>
+              <div>
+                <dt>Dung lượng còn lại (SoC)</dt>
+                <dd id="bS"></dd>
+              </div>
+              <div>
+                <dt>Công suất đang dùng</dt>
+                <dd id="bW"></dd>
+              </div>
+              <div>
+                <dt>Thời gian chạy còn lại</dt>
+                <dd id="bT"></dd>
+              </div>
+            </dl>
+            <p id="bM"></p>
+          </div>
+          <p class="s">Ước tính từ các giả định bên dưới, không phải số đo. Thời gian chạy tính với motor ở 4 km/h.</p>
+          <label class="sl">Đặt SoC<output id="oSoc"></output><input type="range" id="iSoc" min="3" max="100" /></label>
+          <div class="seg" id="drain" role="group" aria-label="Tốc độ xả pin"></div>
+        </section>
+        <section>
+          <h2>Loại pack</h2>
+          <div class="seg wrap" id="pack"></div>
+          <div class="kv" id="packN"></div>
+          <p class="m" id="packW"></p>
+        </section>
+        <section>
+          <h2>Phân phối nguồn</h2>
+          <svg id="ptree" viewBox="0 0 402 236" role="img" aria-label="Sơ đồ phân phối nguồn từ pack tới bốn nhánh"></svg>
+          <div class="key">
+            <span style="--c: #d2332a">Nguồn +</span><span style="--c: #111315">GND</span><span style="--c: #f0600c">CAN</span
+            ><span style="--c: #f2c200">Tín hiệu</span>
+          </div>
+          <p class="m">Pack không cấp thẳng vào Pi 5 hay MCU. Các mức điện áp và nhánh là Proposed, chờ chốt linh kiện.</p>
+          <div class="row"><button class="b" id="hotP">Làm nổi dây nguồn trên xe</button></div>
+        </section>
+        <section>
+          <h2>Công suất tải giả định</h2>
+          <div id="loads"></div>
+          <p class="m" id="ldE" style="color: var(--aeb)"></p>
+        </section>
+      </div>
+      <div class="tab" id="t-can" hidden>
+        <section>
+          <h2>Luồng dữ liệu</h2>
+          <svg id="flow" viewBox="0 0 372 232" role="img" aria-label="Luồng frame giữa các ECU"></svg>
+          <p class="s">Classical CAN, ID 11 bit, 500 kbit/s. Tải bus ước tính <b id="bl"></b>. Mô phỏng ở mức frame, không có waveform.</p>
+          <p class="m">Làm nổi trên xe</p>
+          <div class="row" id="hot2"></div>
+        </section>
+        <section>
+          <h2>Năm frame đề xuất</h2>
+          <div id="frs" style="display: grid; gap: 7px"></div>
+        </section>
+        <section id="bytes"></section>
+        <section>
+          <h2>Gửi frame thử từ PC</h2>
+          <p class="m">Đi qua Waveshare USB-CAN-FD. B0 tự điền counter kế tiếp nếu bạn bỏ trống ô đầu bằng “--”.</p>
+          <div id="inj">
+            <select id="injI" aria-label="CAN ID"></select
+            ><input id="injB" aria-label="Payload hex" spellcheck="false" autocomplete="off" /><button class="b go" id="injS">Gửi</button>
+          </div>
+          <p class="m" id="injR"></p>
+        </section>
+        <section>
+          <div class="row sp">
+            <h2>Log CAN</h2>
+            <button class="sw" id="clogP" aria-pressed="true">Cuộn</button>
+          </div>
+          <div id="clog" tabindex="0"></div>
+        </section>
+      </div>
+    </aside>
+    <script>
+      addEventListener(
+        "error",
+        (e) => {
+          const l = document.getElementById("load");
+          if (l && !l.hidden) l.textContent = "Không dựng được cảnh 3D: " + (e.message || "trình duyệt chưa bật WebGL");
+        },
+        true,
+      );
+      if (location.protocol === "file:")
+        document.getElementById("load").textContent =
+          "Trang này cần chạy qua web server. Mở terminal tại thư mục simulation và chạy: python serve.py, rồi vào http://localhost:8000";
+    </script>
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
